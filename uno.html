@@ -96,15 +96,23 @@ function shuffle(a){
  }
 }
 function restart(){
- deck=makeDeck();shuffle(deck);
- players=[[],[]];
- for(let i=0;i<7;i++){
-  players[0].push(deck.pop());
-  players[1].push(deck.pop());
- }
- top=deck.pop();current=0;waitingColor=false;
- document.getElementById('colorPicker').style.display='none';
- render();
+  deck = makeDeck();
+  shuffle(deck);
+
+  players = [[], []];
+
+  for(let i = 0; i < 7; i++){
+    players[0].push(deck.pop());
+    players[1].push(deck.pop());
+  }
+
+  top = deck.pop();
+  current = 0;
+  waitingColor = false;
+
+  document.getElementById('colorPicker').style.display = 'none';
+
+  render();
 }
 function render(){
  document.getElementById('status').textContent=
