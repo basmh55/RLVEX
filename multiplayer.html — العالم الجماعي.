@@ -1,1 +1,131 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RLVEX | العالم الجماعي</title>
+
+<style>
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#050509;
+  color:white;
+}
+
+header {
+  background:#0d0d1d;
+  padding:25px;
+  text-align:center;
+  border-bottom:1px solid #4845ff;
+}
+
+.logo {
+  color:#76aaff;
+  font-size:36px;
+  font-weight:bold;
+  letter-spacing:4px;
+  text-shadow:0 0 18px #315cff;
+}
+
+main {
+  max-width:850px;
+  margin:auto;
+  padding:20px;
+}
+
+h2 {text-align:center;color:#8c9cff}
+
+.games {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:15px;
+  margin-top:25px;
+}
+
+.game {
+  background:linear-gradient(145deg,#191936,#0b0b17);
+  border:1px solid #4545a8;
+  border-radius:18px;
+  padding:25px 10px;
+  text-align:center;
+}
+
+.game .emoji {font-size:42px}
+
+.game h3 {color:#8cb8ff}
+
+button {
+  background:linear-gradient(90deg,#315cff,#842dff);
+  color:white;
+  border:0;
+  padding:12px 18px;
+  border-radius:10px;
+  font-size:15px;
+}
+
+.back {
+  display:block;
+  margin:25px auto;
+  text-decoration:none;
+  color:#9dbaff;
+  text-align:center;
+}
+
+@media(max-width:400px) {
+  .games {grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">RLVEX</div>
+  <p>العالم الجماعي</p>
+</header>
+
+<main>
+  <h2>🎮 اختر لعبتك</h2>
+
+  <div class="games">
+
+    <div class="game">
+      <div class="emoji">🃏</div>
+      <h3>جاكارو</h3>
+      <p>تحدَّ أصدقاءك</p>
+      <button onclick="alert('قريباً لعبة جاكارو')">العب الآن</button>
+    </div>
+
+    <div class="game">
+      <div class="emoji">🎴</div>
+      <h3>أونو</h3>
+      <p>استمتع بالتحدي</p>
+      <button onclick="alert('قريباً لعبة أونو')">العب الآن</button>
+    </div>
+
+    <div class="game">
+      <div class="emoji">♠️</div>
+      <h3>بلوت</h3>
+      <p>اجمع فريقك</p>
+      <button onclick="alert('قريباً لعبة بلوت')">العب الآن</button>
+    </div>
+
+    <div class="game">
+      <div class="emoji">❎</div>
+      <h3>إكس أو</h3>
+      <p>واحد ضد واحد</p>
+      <button onclick="alert('قريباً لعبة إكس أو')">العب الآن</button>
+    </div>
+
+  </div>
+
+  <a class="back" href="index.html">العودة للرئيسية ←</a>
+</main>
+
+</body>
+</html>
+
