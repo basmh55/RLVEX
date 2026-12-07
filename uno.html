@@ -179,12 +179,10 @@ function drawCard(){
   return;
  }
 
- players[current].push(deck.pop());
- current=1-current;
- document.getElementById("message").textContent="تم سحب ورقة";
- render();
-}
-
+document.body.insertAdjacentHTML(
+ 'beforeend',
+ '<h1 style="color:red">JAVASCRIPT WORKS</h1>'
+);
 restart();
 </script>
 </body>
