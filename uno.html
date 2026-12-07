@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RLVEX | UNO</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050509;color:white;
+ font-family:Arial;text-align:center
+}
+header{
+ padding:22px;background:#101027;
+ border-bottom:1px solid #5555ff
+}
+.logo{font-size:35px;color:#70aaff;font-weight:bold;letter-spacing:4px}
+main{padding:18px}
+.hand{
+ display:flex;flex-wrap:wrap;justify-content:center;
+ gap:8px;margin:18px auto;max-width:600px
+}
+.card{
+ width:65px;height:95px;border:3px solid white;
+ border-radius:12px;color:white;font-size:23px;
+ font-weight:bold;cursor:pointer;
+ box-shadow:0 3px 9px #000
+}
+.red{background:#d92345}
+.blue{background:#245de0}
+.green{background:#168c55}
+.yellow{background:#d6a900}
+.info{color:#9ebaff;font-size:19px;margin:20px}
+button.action{
+ background:linear-gradient(90deg,#315cff,#842dff);
+ color:white;border:0;border-radius:10px;
+ padding:13px 20px;margin:8px;font-size:16px
+}
+#colorPicker{display:none;margin:15px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">RLVEX</div>
+ <p>UNO GAME</p>
+</header>
+<main>
+ <h2>🃏 لعبة أونو</h2>
+ <div class="info" id="status">دور اللاعب الأول</div>
+
+ <h3>أوراق اللاعب الأول</h3>
+ <div class="hand" id="hand0"></div>
+
+ <div class="info">الورقة الحالية</div>
+ <div id="topCard"></div>
+
+ <div id="colorPicker">
+  <p>اختاري اللون:</p>
+  <button class="action" onclick="chooseColor('red')">أحمر</button>
+  <button class="action" onclick="chooseColor('blue')">أزرق</button>
+  <button class="action" onclick="chooseColor('green')">أخضر</button>
+  <button class="action" onclick="chooseColor('yellow')">أصفر</button>
+ </div>
+
+ <button class="action" onclick="drawCard()">اسحب ورقة</button>
+
+ <h3>أوراق اللاعب الثاني</h3>
+ <div class="hand" id="hand1"></div>
+
+ <button class="action" onclick="restart()">لعبة جديدة</button>
+ <p><a href="multiplayer.html" style="color:#9ebaff">العودة للألعاب الجماعية ←</a></p>
+</main>
+
+<script>
+const colors=['red','blue','green','yellow'];
+let players=[[],[]],current=0,top=null,turn=0;
+let waitingColor=false;
+
+function makeDeck(){
+ let deck=[];
+ colors.forEach(c=>{
+  for(let n=0;n<=9;n++){
+   deck.push({color:c,value:String(n)});
+   if(n!==0)deck.push({color:c,value:String(n)});
+  }
+ });
+ return deck;
+}
+let deck=[];
+
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){
+  let j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+}
+function restart(){
+ deck=makeDeck();shuffle(deck);
+ players=[[],[]];
+ for(let i=0;i<7;i++){
+  players[0].push(deck.pop());
+  players[1].push(deck.pop());
+ }
+ top=deck.pop();current=0;waitingColor=false;
+ document.getElementById('colorPicker').style.display='none';
+ render();
+}
+function render(){
+ document.getElementById('status').textContent=
+ 'دور اللاعب '+(current+1)+' — اللون الحالي: '+top.color;
+ document.getElementById('topCard').innerHTML=
+ '<button class="card '+top.color+'" disabled>'+top.value+'</button>';
+ players.forEach((hand,p)=>{
+  let el=document.getElementById('hand'+p);
+  el.innerHTML='';
+  hand.forEach((card,i)=>{
+   let b=document.createElement('button');
+   b.className='card '+card.color;
+   b.textContent=card.value;
+   b.onclick=()=>play(i);
+   if(p!==current)b.disabled=true;
+   el.appendChild(b);
+  });
+ });
+}
+function play(i){
+ if(waitingColor)return;
+ let card=players[current][i];
+ if(card.color!==top.color&&card.value!==top.value)return;
+ players[current].splice(i,1);
+ top={...card};
+ if(players[current].length===0){
+  render();
+  document.getElementById('status').textContent=
+  '🎉 فاز اللاعب '+(current+1)+'!';
+  return;
+ }
+ if(card.value==='0'){
+  waitingColor=true;
+  document.getElementById('colorPicker').style.display='block';
+  return;
+ }
+ nextTurn();
+}
+function chooseColor(c){
+ top.color=c;waitingColor=false;
+ document.getElementById('colorPicker').style.display='none';
+ nextTurn();
+}
+function nextTurn(){
+ current=1-current;
+ render();
+}
+function drawCard(){
+ if(waitingColor)return;
+ if(deck.length===0){
+  document.getElementById('status').textContent='انتهت أوراق السحب!';
+  return;
+ }
+ players[current].push(deck.pop());
+ current=1-current;
+ render();
+}
+restart();
+</script>
+</body>
+</html>
