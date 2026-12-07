@@ -1,0 +1,525 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RLVEX | UNO 2.0</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#050509;
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+}
+
+header{
+ padding:22px;
+ background:#101020;
+ border-bottom:2px solid #713cff;
+}
+
+header h1{
+ margin:0;
+ color:#9b70ff;
+ letter-spacing:4px;
+}
+
+header p{color:#aaa}
+
+.game{
+ max-width:900px;
+ margin:auto;
+ padding:15px;
+}
+
+.panel{
+ background:#151525;
+ border:1px solid #713cff;
+ border-radius:15px;
+ padding:15px;
+ margin:18px 0;
+}
+
+h2{color:#b99aff}
+
+.cards{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:8px;
+ min-height:90px;
+ padding:10px;
+}
+
+.card{
+ width:55px;
+ height:82px;
+ border:3px solid white;
+ border-radius:10px;
+ color:white;
+ font-size:18px;
+ font-weight:bold;
+ cursor:pointer;
+ box-shadow:0 3px 8px #000;
+}
+
+.card:disabled{
+ opacity:1;
+ cursor:default;
+}
+
+.red{background:#e52b3c}
+.blue{background:#1769d2}
+.green{background:#159b55}
+.yellow{background:#e8c927;color:black}
+
+.wild{
+ background:linear-gradient(135deg,red,blue,green,yellow);
+}
+
+.back{
+ background:#30204f;
+ color:#c5aaff;
+}
+
+.top-card{
+ width:90px;
+ height:130px;
+ font-size:28px;
+}
+
+.action{
+ padding:12px 22px;
+ margin:7px;
+ background:#713cff;
+ color:white;
+ border:0;
+ border-radius:9px;
+ font-size:16px;
+ cursor:pointer;
+}
+
+.action:disabled{
+ opacity:.4;
+ cursor:not-allowed;
+}
+
+.restart{background:#e52b3c}
+
+#message{
+ color:#d2bfff;
+ min-height:28px;
+ font-weight:bold;
+}
+
+#colorPicker{
+ display:none;
+ margin:15px;
+}
+
+#colorPicker button{
+ width:55px;
+ height:55px;
+ border:2px solid white;
+ border-radius:50%;
+ margin:5px;
+ cursor:pointer;
+}
+
+footer{
+ padding:20px;
+ color:#777;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>RLVEX</h1>
+<p>UNO GAME — VERSION 2.0</p>
+</header>
+
+<div class="game">
+
+<div class="panel">
+<h2 id="status">لعبة UNO</h2>
+<p id="turn">استعدي للعب!</p>
+</div>
+
+<h2>🤖 الكمبيوتر</h2>
+<p id="cpuCount">عدد الأوراق: 7</p>
+<div id="cpuHand" class="cards"></div>
+
+<div class="panel">
+<h2>الورقة الحالية</h2>
+<button id="topCard" class="card top-card" disabled>UNO</button>
+<p id="message">اضغطي بدء اللعبة</p>
+<button class="action" id="drawBtn" onclick="drawCard()">سحب ورقة</button>
+<button class="action" id="passBtn" onclick="passTurn()" disabled>تجاوز الدور</button>
+</div>
+
+<div id="colorPicker">
+<h3>اختاري اللون</h3>
+<button class="red" onclick="chooseColor('red')"></button>
+<button class="blue" onclick="chooseColor('blue')"></button>
+<button class="green" onclick="chooseColor('green')"></button>
+<button class="yellow" onclick="chooseColor('yellow')"></button>
+</div>
+
+<h2>أوراقك</h2>
+<div id="myHand" class="cards"></div>
+
+<div class="panel">
+<button class="action" onclick="startGame()">بدء اللعبة</button>
+<button class="action restart" onclick="startGame()">إعادة اللعب</button>
+</div>
+
+</div>
+
+<footer>RLVEX © 2026</footer>
+
+<script>
+const COLORS=['red','blue','green','yellow'];
+
+let deck=[];
+let hands=[[],[]];
+let top=null;
+let current=0;
+let finished=true;
+let waitingColor=false;
+let drawnIndex=null;
+let cpuTimer=null;
+
+function createDeck(){
+ deck=[];
+
+ COLORS.forEach(color=>{
+  for(let n=0;n<=9;n++){
+   deck.push({color,value:String(n)});
+   if(n!==0) deck.push({color,value:String(n)});
+  }
+
+  ['+2','تخطي','عكس'].forEach(value=>{
+   deck.push({color,value});
+   deck.push({color,value});
+  });
+ });
+
+ for(let i=0;i<4;i++){
+  deck.push({color:'wild',value:'لون'});
+  deck.push({color:'wild',value:'+4'});
+ }
+
+ for(let i=deck.length-1;i>0;i--){
+  let j=Math.floor(Math.random()*(i+1));
+  [deck[i],deck[j]]=[deck[j],deck[i]];
+ }
+}
+
+function takeCard(){
+ if(deck.length===0) return null;
+ return deck.pop();
+}
+
+function startGame(){
+ clearTimeout(cpuTimer);
+ createDeck();
+
+ hands=[[],[]];
+
+ for(let i=0;i<7;i++){
+  hands[0].push(takeCard());
+  hands[1].push(takeCard());
+ }
+
+ top=takeCard();
+
+ while(top.color==='wild'){
+  deck.unshift(top);
+  top=takeCard();
+ }
+
+ current=0;
+ finished=false;
+ waitingColor=false;
+ drawnIndex=null;
+
+ document.getElementById('colorPicker').style.display='none';
+
+ message('بدأت اللعبة! دورك الآن.');
+ render();
+}
+
+function message(text){
+ document.getElementById('message').textContent=text;
+}
+
+function render(){
+ if(!top) return;
+
+ document.getElementById('status').textContent=
+  finished?'انتهت اللعبة':
+  current===0?'دورك الآن':'دور الكمبيوتر';
+
+ document.getElementById('turn').textContent=
+  'اللون الحالي: '+colorName(top.color);
+
+ document.getElementById('topCard').className=
+  'card top-card '+top.color;
+
+ document.getElementById('topCard').textContent=top.value;
+
+ document.getElementById('cpuCount').textContent=
+  'عدد أوراق الكمبيوتر: '+hands[1].length;
+
+ renderMyHand();
+ renderCPU();
+
+ document.getElementById('drawBtn').disabled=
+  finished||current!==0||waitingColor||drawnIndex!==null;
+
+ document.getElementById('passBtn').disabled=
+  finished||current!==0||waitingColor||drawnIndex===null;
+}
+
+function colorName(color){
+ return {
+  red:'أحمر',
+  blue:'أزرق',
+  green:'أخضر',
+  yellow:'أصفر',
+  wild:'متعدد'
+ }[color];
+}
+
+function renderMyHand(){
+ let el=document.getElementById('myHand');
+ el.innerHTML='';
+
+ hands[0].forEach((card,index)=>{
+  let b=document.createElement('button');
+  b.className='card '+card.color;
+  b.textContent=card.value;
+
+  b.disabled=finished||current!==0||waitingColor;
+
+  b.onclick=()=>playCard(index);
+
+  el.appendChild(b);
+ });
+}
+
+function renderCPU(){
+ let el=document.getElementById('cpuHand');
+ el.innerHTML='';
+
+ hands[1].forEach(()=>{
+  let b=document.createElement('button');
+  b.className='card back';
+  b.textContent='?';
+  b.disabled=true;
+  el.appendChild(b);
+ });
+}
+
+function canPlay(card){
+ return card.color==='wild'||
+ card.color===top.color||
+ card.value===top.value;
+}
+
+function playCard(index){
+ if(finished||current!==0||waitingColor) return;
+
+ let card=hands[0][index];
+
+ if(!canPlay(card)){
+  message('هذه الورقة لا تطابق اللون أو الرقم!');
+  return;
+ }
+
+ hands[0].splice(index,1);
+ top={...card};
+ drawnIndex=null;
+
+ if(checkWin(0)) return;
+
+ if(card.color==='wild'){
+  waitingColor=true;
+  document.getElementById('colorPicker').style.display='block';
+  message('اختاري اللون الجديد.');
+  render();
+  return;
+ }
+
+ applyEffect(card,0);
+}
+
+function chooseColor(color){
+ if(!waitingColor) return;
+
+ top.color=color;
+ waitingColor=false;
+
+ document.getElementById('colorPicker').style.display='none';
+
+ if(top.value==='+4'){
+  drawFor(1,4);
+  message('الكمبيوتر سحب 4 أوراق!');
+  nextTurn();
+ }else{
+  message('اخترت اللون '+colorName(color));
+  nextTurn();
+ }
+}
+
+function applyEffect(card,player){
+ let opponent=1-player;
+
+ if(card.value==='+2'){
+  drawFor(opponent,2);
+  message('سحب '+playerName(opponent)+' ورقتين!');
+ }
+
+ if(card.value==='تخطي'){
+  message('تم تخطي دور الخصم!');
+  nextTurn();
+  return;
+ }
+
+ if(card.value==='عكس'){
+  message('تم عكس اتجاه اللعب!');
+ }
+
+ nextTurn();
+}
+
+function playerName(player){
+ return player===0?'أنتِ':'الكمبيوتر';
+}
+
+function drawFor(player,count){
+ for(let i=0;i<count;i++){
+  let card=takeCard();
+  if(card) hands[player].push(card);
+ }
+}
+
+function drawCard(){
+ if(finished||current!==0||waitingColor) return;
+
+ let card=takeCard();
+
+ if(!card){
+  message('انتهت أوراق السحب!');
+  return;
+ }
+
+ hands[0].push(card);
+ drawnIndex=hands[0].length-1;
+
+ message(canPlay(card)?
+  'سحبتي ورقة قابلة للعب! اضغطي عليها أو تجاوزي الدور.':
+  'سحبتي ورقة. تجاوزي الدور للمتابعة.');
+
+ render();
+}
+
+function passTurn(){
+ if(drawnIndex===null||finished||current!==0) return;
+
+ drawnIndex=null;
+ nextTurn();
+}
+
+function nextTurn(){
+ if(finished) return;
+
+ current=1-current;
+ render();
+
+ if(current===1){
+  message('الكمبيوتر يفكر...');
+  cpuTimer=setTimeout(cpuPlay,1000);
+ }else{
+  message('دورك الآن!');
+ }
+}
+
+function cpuPlay(){
+ if(finished||current!==1) return;
+
+ let index=hands[1].findIndex(canPlay);
+
+ if(index===-1){
+  let card=takeCard();
+
+  if(card){
+   hands[1].push(card);
+   if(canPlay(card)) index=hands[1].length-1;
+  }
+ }
+
+ if(index===-1){
+  message('الكمبيوتر سحب ورقة.');
+  current=0;
+  render();
+  return;
+ }
+
+ let card=hands[1].splice(index,1)[0];
+ top={...card};
+
+ if(checkWin(1)) return;
+
+ if(card.color==='wild'){
+  let counts={red:0,blue:0,green:0,yellow:0};
+
+  hands[1].forEach(c=>{
+   if(c.color!=='wild') counts[c.color]++;
+  });
+
+  top.color=COLORS.sort((a,b)=>counts[b]-counts[a])[0];
+
+  if(card.value==='+4'){
+   drawFor(0,4);
+   message('الكمبيوتر لعب +4!');
+  }else{
+   message('الكمبيوتر اختار '+colorName(top.color));
+  }
+
+  nextTurn();
+  return;
+ }
+
+ message('الكمبيوتر لعب '+card.value);
+ applyEffect(card,1);
+}
+
+function checkWin(player){
+ if(hands[player].length!==0) return false;
+
+ finished=true;
+ clearTimeout(cpuTimer);
+
+ document.getElementById('status').textContent=
+  player===0?'🎉 فزتِ!':'الكمبيوتر فاز!';
+
+ message('انتهت اللعبة! اضغطي إعادة اللعب للمحاولة مجدداً.');
+
+ render();
+ return true;
+}
+
+startGame();
+</script>
+
+</body>
+</html>
