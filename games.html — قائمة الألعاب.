@@ -1,1 +1,148 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RLVEX | XO</title>
+<style>
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:#050509;
+  color:white;
+  font-family:Arial,sans-serif;
+  text-align:center;
+}
+header {
+  padding:25px;
+  background:#101027;
+  border-bottom:1px solid #5555ff;
+}
+.logo {
+  font-size:36px;
+  font-weight:bold;
+  color:#70aaff;
+  letter-spacing:4px;
+}
+main {padding:25px 15px}
+h2 {color:#a3aaff}
+.status {
+  font-size:21px;
+  margin:25px;
+  color:#82baff;
+}
+.board {
+  display:grid;
+  grid-template-columns:repeat(3,90px);
+  gap:10px;
+  justify-content:center;
+}
+.cell {
+  width:90px;
+  height:90px;
+  border:1px solid #5858ff;
+  border-radius:15px;
+  background:#17172e;
+  color:white;
+  font-size:42px;
+  font-weight:bold;
+}
+.cell:active {background:#29295a}
+button.action {
+  margin:25px 5px;
+  padding:13px 22px;
+  border:0;
+  border-radius:12px;
+  color:white;
+  font-size:16px;
+  background:linear-gradient(90deg,#315cff,#872dff);
+}
+a {color:#9ebaff;text-decoration:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">RLVEX</div>
+  <p>XO GAME</p>
+</header>
+
+<main>
+  <h2>❎ لعبة إكس أو</h2>
+  <p>العب مع صديقك على نفس الجهاز</p>
+
+  <div class="status" id="status">دور اللاعب X</div>
+
+  <div class="board" id="board">
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+  </div>
+
+  <button class="action" onclick="resetGame()">إعادة اللعب</button>
+
+  <p><a href="multiplayer.html">العودة للألعاب الجماعية ←</a></p>
+</main>
+
+<script>
+let cells = document.querySelectorAll(".cell");
+let current = "X";
+let board = Array(9).fill("");
+let finished = false;
+
+const statusText = document.getElementById("status");
+
+const wins = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+cells.forEach((cell,index) => {
+  cell.addEventListener("click", () => {
+    if(board[index] !== "" || finished) return;
+
+    board[index] = current;
+    cell.textContent = current;
+    cell.style.color = current === "X" ? "#70aaff" : "#c17cff";
+
+    let winner = wins.some(line =>
+      line.every(i => board[i] === current)
+    );
+
+    if(winner) {
+      statusText.textContent = "🎉 الفائز هو " + current;
+      finished = true;
+      return;
+    }
+
+    if(board.every(value => value !== "")) {
+      statusText.textContent = "تعادل!";
+      finished = true;
+      return;
+    }
+
+    current = current === "X" ? "O" : "X";
+    statusText.textContent = "دور اللاعب " + current;
+  });
+});
+
+function resetGame() {
+  board = Array(9).fill("");
+  current = "X";
+  finished = false;
+  cells.forEach(cell => cell.textContent = "");
+  statusText.textContent = "دور اللاعب X";
+}
+</script>
+
+</body>
+</html>
+
