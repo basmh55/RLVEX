@@ -2,101 +2,141 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RLVEX | عالم الألعاب</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RLVEX - Gaming World</title>
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #10172e;
-      color: white;
-      text-align: center;
-    }
+<style>
+* {
+  box-sizing: border-box;
+}
 
-    header {
-      padding: 35px 15px;
-      background: #172554;
-    }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #050509;
+  color: white;
+}
 
-    header h1 {
-      font-size: 42px;
-      letter-spacing: 4px;
-      margin: 0;
-    }
+header {
+  padding: 25px 15px;
+  text-align: center;
+  background: #090916;
+  border-bottom: 1px solid #263cff;
+  box-shadow: 0 0 20px #263cff55;
+}
 
-    header p {
-      color: #bdc9e8;
-    }
+.logo {
+  font-size: 43px;
+  font-weight: bold;
+  letter-spacing: 5px;
+  color: #65a4ff;
+  text-shadow: 0 0 20px #287bff;
+}
 
-    main {
-      padding: 25px 18px;
-    }
+header p {
+  color: #aaaed0;
+}
 
-    .world {
-      background: #1e2d50;
-      border-radius: 18px;
-      padding: 25px 15px;
-      margin: 18px auto;
-      max-width: 450px;
-    }
+main {
+  padding: 25px 15px;
+  max-width: 850px;
+  margin: auto;
+}
 
-    .world h2 {
-      color: #8fbaff;
-    }
+.welcome {
+  text-align: center;
+  padding: 35px 10px;
+}
 
-    button {
-      background: #4778e8;
-      color: white;
-      border: 0;
-      padding: 13px 25px;
-      border-radius: 12px;
-      font-size: 17px;
-      cursor: pointer;
-    }
+.welcome h2 {
+  font-size: 27px;
+}
 
-    footer {
-      padding: 25px;
-      color: #9caacb;
-    }
-  </style>
+.welcome p {
+  color: #aaa;
+}
+
+.world {
+  background: linear-gradient(145deg,#15152b,#080812);
+  border: 1px solid #343b85;
+  border-radius: 20px;
+  padding: 25px 18px;
+  margin: 22px 0;
+  text-align: center;
+  box-shadow: 0 0 18px #303cff22;
+}
+
+.world h2 {
+  color: #79aaff;
+  font-size: 25px;
+}
+
+.world p {
+  color: #c0c0d2;
+  line-height: 1.8;
+}
+
+button {
+  background: linear-gradient(90deg,#245bff,#812cff);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 15px #4545ff55;
+}
+
+button:active {
+  transform: scale(.96);
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #777;
+  border-top: 1px solid #252545;
+}
+</style>
 </head>
 
 <body>
 
-  <header>
-    <h1>RLVEX</h1>
-    <p>عالمك.. لعبتك.. أصدقاؤك</p>
-  </header>
+<header>
+  <div class="logo">RLVEX</div>
+  <p>ONE WORLD. ENDLESS GAMES.</p>
+</header>
 
-  <main>
+<main>
+
+  <section class="welcome">
     <h2>مرحباً بك في RLVEX</h2>
+    <p>عالمك.. لعبتك.. أصدقاؤك</p>
+  </section>
 
-    <section class="world">
-      <h2>🌎 العالم الفردي</h2>
-      <p>اكتشف عالم ثلاثي الأبعاد والمغامرات والسيارات.</p>
-      <button onclick="alert('قريباً: العالم الفردي!')">
-        دخول العالم
-      </button>
-    </section>
+  <section class="world">
+    <h2>🌌 العالم الفردي</h2>
+    <p>اكتشف عالماً ثلاثي الأبعاد، سيارات ومغامرات وبيوت.</p>
+    <button onclick="alert('قريباً: العالم الفردي')">
+      دخول العالم
+    </button>
+  </section>
 
-    <section class="world">
-      <h2>🎮 العالم الجماعي</h2>
-      <p>العب جاكارو وأونو وتحديات مع أصدقائك.</p>
-      <button onclick="alert('قريباً: العالم الجماعي!')">
-        اختيار لعبة
-      </button>
-    </section>
-  </main>
+  <section class="world">
+    <h2>🎮 العالم الجماعي</h2>
+    <p>جاكارو وأونو وبلوت وإكس أو وتحديات الأصدقاء.</p>
+    <button onclick="alert('قريباً: الألعاب الجماعية')">
+      استكشف الألعاب
+    </button>
+  </section>
 
-  <footer>
-    RLVEX © 2026
-  </footer>
+</main>
+
+<footer>
+  RLVEX © 2026
+</footer>
 
 </body>
 </html>
-
