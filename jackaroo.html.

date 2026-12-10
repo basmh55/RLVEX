@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RLVEX | جلسة جاكارو</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ color:#fff4e8;
+ background:radial-gradient(ellipse at center,#914d58,#682e39 65%,#351820);
+ text-align:center;
+}
+header{
+ padding:22px;
+ background:#32171e;
+ border-bottom:1px solid #a87972;
+}
+.logo{font-size:28px;font-weight:bold;color:#e8c69b;letter-spacing:3px}
+header p{color:#e5cfc1}
+a{color:#f2d7b5;text-decoration:none}
+main{width:94%;max-width:850px;margin:28px auto}
+h1{color:#f3d5b1}
+.room{
+ padding:24px 12px;
+ border:5px solid #b17d70;
+ border-radius:30px;
+ background:radial-gradient(ellipse,#a95761,#75323d);
+ box-shadow:0 18px 40px #260d13;
+}
+.seats{
+ display:flex;
+ justify-content:space-around;
+ gap:10px;
+ margin:12px auto;
+ max-width:600px;
+}
+.seat{
+ background:linear-gradient(145deg,#f1dfc8,#c9ae91);
+ color:#59353a;
+ padding:18px 10px;
+ border-radius:22px;
+ width:115px;
+ box-shadow:0 7px 12px #38151e;
+ font-weight:bold;
+}
+.table{
+ max-width:540px;
+ margin:auto;
+ padding:14px;
+ border-radius:35px;
+ background:linear-gradient(145deg,#71402e,#45251e);
+ border:8px solid #bd9164;
+ box-shadow:0 15px 22px #35151b;
+}
+.board{
+ min-height:220px;
+ padding:18px;
+ border-radius:23px;
+ background:#315b49;
+ border:5px solid #d4b18a;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ gap:12px;
+}
+.board h2{color:#f5e4c8;margin:0}
+.board p{color:#e1d4b8}
+.cards{display:flex;gap:10px}
+.card{
+ width:43px;height:62px;border-radius:8px;
+ background:#fffaf0;color:#752d3a;
+ display:grid;place-items:center;
+ font-size:21px;font-weight:bold;
+}
+.info{
+ margin:22px auto;
+ padding:15px;
+ max-width:550px;
+ border-radius:18px;
+ background:#351820;
+ color:#f0ddca;
+ line-height:1.8;
+}
+button{
+ border:0;border-radius:14px;
+ padding:13px 26px;
+ background:#e2c09a;color:#4c2930;
+ font-size:16px;font-weight:bold;
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">RLVEX</div>
+ <p>عالم يجمعنا</p>
+ <a href="multiplayer.html">العودة للعالم الجماعي</a>
+</header>
+
+<main>
+ <h1>جلسة جاكارو</h1>
+ <p>جلسة هادئة.. واللعب أحلى مع الأصحاب</p>
+
+ <section class="room">
+  <div class="seats">
+   <div class="seat">اللاعب الأول</div>
+   <div class="seat">اللاعب الثاني</div>
+  </div>
+
+  <div class="table">
+   <div class="board">
+    <h2>JACKAROO</h2>
+    <p>طاولة اللعب</p>
+    <div class="cards">
+     <div class="card">A</div>
+     <div class="card">7</div>
+     <div class="card">K</div>
+     <div class="card">Q</div>
+    </div>
+    <p>قريبًا تبدأ المغامرة!</p>
+   </div>
+  </div>
+
+  <div class="seats">
+   <div class="seat">اللاعب الثالث</div>
+   <div class="seat">اللاعب الرابع</div>
+  </div>
+ </section>
+
+ <div class="info">
+  أرضية خمريّة، جلسة بيج، وطاولة خشبية بإضاءة دافئة.
+  <br>هذه بداية تصميم جلسة جاكارو في RLVEX.
+ </div>
+</main>
+</body>
+</html>
