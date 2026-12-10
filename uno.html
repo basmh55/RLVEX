@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -26,6 +27,7 @@ header h1{
  margin:0;
  color:#9b70ff;
  letter-spacing:4px;
+ text-shadow:0 0 15px #713cff;
 }
 
 header p{color:#aaa}
@@ -159,7 +161,9 @@ footer{
 <div class="panel">
 <h2>الورقة الحالية</h2>
 <button id="topCard" class="card top-card" disabled>UNO</button>
-<p id="message">اضغطي بدء اللعبة</p>
+
+<p id="message">جاري تجهيز اللعبة...</p>
+
 <button class="action" id="drawBtn" onclick="drawCard()">سحب ورقة</button>
 <button class="action" id="passBtn" onclick="passTurn()" disabled>تجاوز الدور</button>
 </div>
@@ -189,7 +193,7 @@ const COLORS=['red','blue','green','yellow'];
 
 let deck=[];
 let hands=[[],[]];
-let top=null;
+let topCard=null;
 let current=0;
 let finished=true;
 let waitingColor=false;
@@ -227,10 +231,14 @@ function takeCard(){
  return deck.pop();
 }
 
+function message(text){
+ document.getElementById('message').textContent=text;
+}
+
 function startGame(){
  clearTimeout(cpuTimer);
- createDeck();
 
+ createDeck();
  hands=[[],[]];
 
  for(let i=0;i<7;i++){
@@ -238,11 +246,11 @@ function startGame(){
   hands[1].push(takeCard());
  }
 
- top=takeCard();
+ topCard=takeCard();
 
- while(top.color==='wild'){
-  deck.unshift(top);
-  top=takeCard();
+ while(topCard && topCard.color==='wild'){
+  deck.unshift(topCard);
+  topCard=takeCard();
  }
 
  current=0;
@@ -252,28 +260,23 @@ function startGame(){
 
  document.getElementById('colorPicker').style.display='none';
 
- message('بدأت اللعبة! دورك الآن.');
+ message('بدأت اللعبة! أوراقك جاهزة.');
  render();
 }
 
-function message(text){
- document.getElementById('message').textContent=text;
-}
-
 function render(){
- if(!top) return;
+ if(!topCard) return;
 
  document.getElementById('status').textContent=
   finished?'انتهت اللعبة':
   current===0?'دورك الآن':'دور الكمبيوتر';
 
  document.getElementById('turn').textContent=
-  'اللون الحالي: '+colorName(top.color);
+  'اللون الحالي: '+colorName(topCard.color);
 
- document.getElementById('topCard').className=
-  'card top-card '+top.color;
-
- document.getElementById('topCard').textContent=top.value;
+ let topElement=document.getElementById('topCard');
+ topElement.className='card top-card '+topCard.color;
+ topElement.textContent=topCard.value;
 
  document.getElementById('cpuCount').textContent=
   'عدد أوراق الكمبيوتر: '+hands[1].length;
@@ -295,7 +298,7 @@ function colorName(color){
   green:'أخضر',
   yellow:'أصفر',
   wild:'متعدد'
- }[color];
+ }[color]||color;
 }
 
 function renderMyHand(){
@@ -304,9 +307,9 @@ function renderMyHand(){
 
  hands[0].forEach((card,index)=>{
   let b=document.createElement('button');
+
   b.className='card '+card.color;
   b.textContent=card.value;
-
   b.disabled=finished||current!==0||waitingColor;
 
   b.onclick=()=>playCard(index);
@@ -321,17 +324,19 @@ function renderCPU(){
 
  hands[1].forEach(()=>{
   let b=document.createElement('button');
+
   b.className='card back';
   b.textContent='?';
   b.disabled=true;
+
   el.appendChild(b);
  });
 }
 
 function canPlay(card){
  return card.color==='wild'||
- card.color===top.color||
- card.value===top.value;
+ card.color===topCard.color||
+ card.value===topCard.value;
 }
 
 function playCard(index){
@@ -345,7 +350,7 @@ function playCard(index){
  }
 
  hands[0].splice(index,1);
- top={...card};
+ topCard={...card};
  drawnIndex=null;
 
  if(checkWin(0)) return;
@@ -364,18 +369,18 @@ function playCard(index){
 function chooseColor(color){
  if(!waitingColor) return;
 
- top.color=color;
+ topCard.color=color;
  waitingColor=false;
 
  document.getElementById('colorPicker').style.display='none';
 
- if(top.value==='+4'){
+ if(topCard.value==='+4'){
   drawFor(1,4);
   message('الكمبيوتر سحب 4 أوراق!');
-  nextTurn();
+  setTurn(0);
  }else{
   message('اخترت اللون '+colorName(color));
-  nextTurn();
+  setTurn(1);
  }
 }
 
@@ -385,19 +390,23 @@ function applyEffect(card,player){
  if(card.value==='+2'){
   drawFor(opponent,2);
   message('سحب '+playerName(opponent)+' ورقتين!');
+  setTurn(player);
+  return;
  }
 
  if(card.value==='تخطي'){
   message('تم تخطي دور الخصم!');
-  nextTurn();
+  setTurn(player);
   return;
  }
 
  if(card.value==='عكس'){
   message('تم عكس اتجاه اللعب!');
+  setTurn(player);
+  return;
  }
 
- nextTurn();
+ setTurn(opponent);
 }
 
 function playerName(player){
@@ -426,7 +435,7 @@ function drawCard(){
 
  message(canPlay(card)?
   'سحبتي ورقة قابلة للعب! اضغطي عليها أو تجاوزي الدور.':
-  'سحبتي ورقة. تجاوزي الدور للمتابعة.');
+  'سحبتي ورقة. اضغطي تجاوز الدور للمتابعة.');
 
  render();
 }
@@ -435,20 +444,20 @@ function passTurn(){
  if(drawnIndex===null||finished||current!==0) return;
 
  drawnIndex=null;
- nextTurn();
+ message('انتهى دورك.');
+ setTurn(1);
 }
 
-function nextTurn(){
+function setTurn(player){
  if(finished) return;
 
- current=1-current;
+ current=player;
  render();
 
  if(current===1){
   message('الكمبيوتر يفكر...');
+  clearTimeout(cpuTimer);
   cpuTimer=setTimeout(cpuPlay,1000);
- }else{
-  message('دورك الآن!');
  }
 }
 
@@ -462,19 +471,21 @@ function cpuPlay(){
 
   if(card){
    hands[1].push(card);
-   if(canPlay(card)) index=hands[1].length-1;
+
+   if(canPlay(card)){
+    index=hands[1].length-1;
+   }
   }
  }
 
  if(index===-1){
   message('الكمبيوتر سحب ورقة.');
-  current=0;
-  render();
+  setTurn(0);
   return;
  }
 
  let card=hands[1].splice(index,1)[0];
- top={...card};
+ topCard={...card};
 
  if(checkWin(1)) return;
 
@@ -485,16 +496,20 @@ function cpuPlay(){
    if(c.color!=='wild') counts[c.color]++;
   });
 
-  top.color=COLORS.sort((a,b)=>counts[b]-counts[a])[0];
+  let bestColor=COLORS.reduce((best,color)=>
+   counts[color]>counts[best]?color:best,COLORS[0]);
+
+  topCard.color=bestColor;
 
   if(card.value==='+4'){
    drawFor(0,4);
    message('الكمبيوتر لعب +4!');
+   setTurn(1);
   }else{
-   message('الكمبيوتر اختار '+colorName(top.color));
+   message('الكمبيوتر اختار '+colorName(bestColor));
+   setTurn(0);
   }
 
-  nextTurn();
   return;
  }
 
@@ -516,6 +531,9 @@ function checkWin(player){
  render();
  return true;
 }
+
+// تشغيل اللعبة تلقائياً عند فتح الصفحة
+startGame();
 
 </script>
 
