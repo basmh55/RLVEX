@@ -3,145 +3,421 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RLVEX | XO</title>
+<title>RLVEX | XO أونلاين</title>
 <style>
-* {box-sizing:border-box}
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+:root { --x: #6fb0ff; --o: #c685ff; --line: rgba(120, 130, 255, .35); }
+
 body {
-  margin:0;
-  background:#050509;
-  color:white;
-  font-family:Arial,sans-serif;
-  text-align:center;
+  min-height: 100vh;
+  font-family: 'Tajawal', Arial, sans-serif;
+  color: #fff;
+  text-align: center;
+  background:
+    radial-gradient(700px 400px at 80% -5%, rgba(80, 90, 255, .25), transparent 60%),
+    radial-gradient(600px 400px at 0% 40%, rgba(160, 60, 255, .18), transparent 60%),
+    #07070f;
+  background-attachment: fixed;
 }
+
 header {
-  padding:25px;
-  background:#101027;
-  border-bottom:1px solid #5555ff;
+  padding: 26px 16px 22px;
+  background: rgba(16, 16, 39, .6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
 }
 .logo {
-  font-size:36px;
-  font-weight:bold;
-  color:#70aaff;
-  letter-spacing:4px;
+  font-size: 34px; font-weight: 800; letter-spacing: 6px;
+  background: linear-gradient(90deg, var(--x), var(--o));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-main {padding:25px 15px}
-h2 {color:#a3aaff}
-.status {
-  font-size:21px;
-  margin:25px;
-  color:#82baff;
+header p { color: #9aa0d6; font-size: 14px; letter-spacing: 3px; }
+
+main { max-width: 440px; margin: 0 auto; padding: 26px 16px 40px; }
+h2 { font-size: 24px; margin-bottom: 6px; }
+.lead { color: #a8aee0; margin-bottom: 24px; }
+
+/* ===== Lobby ===== */
+.card {
+  padding: 22px 18px;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  animation: pop .45s ease both;
 }
-.board {
-  display:grid;
-  grid-template-columns:repeat(3,90px);
-  gap:10px;
-  justify-content:center;
+.or { margin: 16px 0; color: #7f86bd; font-size: 14px; }
+.join { display: flex; gap: 8px; }
+.join input {
+  flex: 1; min-width: 0; padding: 12px 14px; font: inherit; font-size: 20px; font-weight: 800;
+  letter-spacing: 8px; text-align: center; text-transform: uppercase; color: #fff;
+  background: rgba(255, 255, 255, .08); border: 1px solid var(--line); border-radius: 14px;
 }
+.join input::placeholder { color: #5b6192; letter-spacing: 8px; }
+.join input:focus { outline: none; border-color: var(--x); box-shadow: 0 0 0 3px rgba(111, 176, 255, .25); }
+
+.action {
+  padding: 13px 26px; font: inherit; font-weight: 700; color: #fff;
+  background: linear-gradient(90deg, #245bff, #812cff); border: 0; border-radius: 999px; cursor: pointer;
+  box-shadow: 0 10px 22px -10px rgba(80, 70, 255, .8); transition: transform .2s;
+}
+.action.big { width: 100%; font-size: 18px; padding: 15px; }
+.action.ghost { background: rgba(255, 255, 255, .08); box-shadow: none; border: 1px solid var(--line); }
+.action:active { transform: scale(.96); }
+
+.msg { margin-top: 16px; padding: 10px 14px; color: #ffb4b4; background: rgba(255, 80, 80, .1); border-radius: 12px; font-size: 15px; }
+.msg.ok { color: #9be8b0; background: rgba(80, 220, 130, .1); }
+
+/* ===== Game ===== */
+.roombar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 16px; margin-bottom: 14px;
+  background: rgba(255, 255, 255, .05); border: 1px solid var(--line); border-radius: 18px;
+}
+.roombar small { display: block; color: #a8aee0; font-size: 12px; text-align: right; }
+.code { font-size: 28px; font-weight: 800; letter-spacing: 6px; color: #ffe08a; line-height: 1.2; }
+.roombar .btns { display: flex; gap: 8px; }
+.mini {
+  padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 700; color: #cfe0ff;
+  background: rgba(255, 255, 255, .08); border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
+}
+.you { margin-bottom: 4px; color: #cfe0ff; font-weight: 700; }
+
+.scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 6px; }
+.score { padding: 10px 6px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); border-radius: 16px; }
+.score b { display: block; font-size: 26px; line-height: 1.2; }
+.score span { font-size: 13px; color: #a8aee0; }
+.score.x b { color: var(--x); }
+.score.o b { color: var(--o); }
+
+.status { min-height: 34px; margin: 16px 0; font-size: 21px; font-weight: 700; color: #cfe0ff; }
+.status.end { color: #ffe08a; animation: pop .5s ease; }
+
+.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .cell {
-  width:90px;
-  height:90px;
-  border:1px solid #5858ff;
-  border-radius:15px;
-  background:#17172e;
-  color:white;
-  font-size:42px;
-  font-weight:bold;
+  aspect-ratio: 1; font: inherit; font-size: clamp(40px, 14vw, 64px); font-weight: 800; color: #fff;
+  background: rgba(255, 255, 255, .06); border: 1px solid var(--line); border-radius: 20px; cursor: pointer;
+  transition: background .2s, transform .15s, box-shadow .25s;
 }
-.cell:active {background:#29295a}
-button.action {
-  margin:25px 5px;
-  padding:13px 22px;
-  border:0;
-  border-radius:12px;
-  color:white;
-  font-size:16px;
-  background:linear-gradient(90deg,#315cff,#872dff);
-}
-a {color:#9ebaff;text-decoration:none}
+.cell:not(:disabled):hover { background: rgba(255, 255, 255, .12); }
+.cell:not(:disabled):active { transform: scale(.94); }
+.cell:disabled { cursor: default; }
+.cell.x { color: var(--x); text-shadow: 0 0 18px rgba(111, 176, 255, .7); }
+.cell.o { color: var(--o); text-shadow: 0 0 18px rgba(198, 133, 255, .7); }
+.cell.pop { animation: pop .3s ease; }
+.cell.win { background: rgba(255, 224, 138, .16); border-color: #ffe08a; box-shadow: 0 0 24px rgba(255, 224, 138, .45); }
+
+.actions { display: flex; justify-content: center; gap: 10px; margin: 24px 0 8px; flex-wrap: wrap; }
+
+.back { display: inline-block; margin-top: 22px; color: #9ebaff; text-decoration: none; }
+
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 
 <header>
   <div class="logo">RLVEX</div>
-  <p>XO GAME</p>
+  <p>XO ONLINE</p>
 </header>
 
 <main>
-  <h2>❎ لعبة إكس أو</h2>
-  <p>العب مع صديقك على نفس الجهاز</p>
+  <h2>❎ إكس أو أونلاين</h2>
 
-  <div class="status" id="status">دور اللاعب X</div>
+  <!-- شاشة الدخول -->
+  <section id="lobby">
+    <p class="lead">العب مع صديقك من أي جوال</p>
 
-  <div class="board" id="board">
-    <button class="cell"></button>
-    <button class="cell"></button>
-    <button class="cell"></button>
-    <button class="cell"></button>
-    <button class="cell"></button>
-    <button class="cell"></button>
-    <button class="cell"></button>
-    <button class="cell"></button>
-    <button class="cell"></button>
-  </div>
+    <div class="card">
+      <button class="action big" id="createRoom" type="button">➕ إنشاء غرفة</button>
+      <div class="or">— أو ادخل بكود صديقك —</div>
+      <div class="join">
+        <input id="roomInput" maxlength="4" placeholder="----" autocapitalize="characters" autocomplete="off">
+        <button class="action" id="joinRoom" type="button">انضمام</button>
+      </div>
+    </div>
+  </section>
 
-  <button class="action" onclick="resetGame()">إعادة اللعب</button>
+  <!-- شاشة اللعب -->
+  <section id="gameScreen" hidden>
+    <div class="roombar">
+      <div>
+        <small>كود الغرفة</small>
+        <div class="code" id="roomCode">----</div>
+      </div>
+      <div class="btns">
+        <button class="mini" id="shareRoom" type="button">مشاركة</button>
+        <button class="mini" id="leaveRoom" type="button">خروج</button>
+      </div>
+    </div>
 
-  <p><a href="multiplayer.html">العودة للألعاب الجماعية ←</a></p>
+    <div class="you" id="youAre"></div>
+
+    <div class="scores">
+      <div class="score x"><b id="scoreX">0</b><span>X</span></div>
+      <div class="score"><b id="scoreDraw">0</b><span>تعادل</span></div>
+      <div class="score o"><b id="scoreO">0</b><span>O</span></div>
+    </div>
+
+    <div class="status" id="status">⏳ بانتظار صديقك...</div>
+
+    <div class="board" id="board" aria-label="لوحة اللعب"></div>
+
+    <div class="actions">
+      <button class="action" type="button" id="newRound">جولة جديدة</button>
+      <button class="action ghost" type="button" id="resetScore">تصفير النتيجة</button>
+    </div>
+  </section>
+
+  <p class="msg" id="onlineMsg" hidden></p>
+
+  <a class="back" href="multiplayer.html">العودة للألعاب الجماعية ←</a>
 </main>
 
 <script>
-let cells = document.querySelectorAll(".cell");
-let current = "X";
-let board = Array(9).fill("");
-let finished = false;
+// ===== إعدادات Firebase (نفس المشروع) =====
+const firebaseConfig = {
+  apiKey: "AIzaSyDmGSzaVVnjT8lo8uO3qmL5xA_3IetKpkg",
+  authDomain: "eshwa-news.firebaseapp.com",
+  projectId: "eshwa-news",
+  storageBucket: "eshwa-news.firebasestorage.app",
+  messagingSenderId: "615282994119",
+  appId: "1:615282994119:web:9d641eb2ffc437338487e2"
+};
 
-const statusText = document.getElementById("status");
+const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const $ = function (id) { return document.getElementById(id); };
 
-const wins = [
-  [0,1,2],[3,4,5],[6,7,8],
-  [0,3,6],[1,4,7],[2,5,8],
-  [0,4,8],[2,4,6]
-];
+const boardEl = $("board");
+const cells = [];
+let fbp = null, unsub = null, room = null, roomCode = "", mySym = "";
+let prevBoard = Array(9).fill("");
 
-cells.forEach((cell,index) => {
-  cell.addEventListener("click", () => {
-    if(board[index] !== "" || finished) return;
+for (let i = 0; i < 9; i++) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "cell";
+  b.disabled = true;
+  b.setAttribute("aria-label", "خانة " + (i + 1));
+  b.addEventListener("click", function () { onlineMove(i); });
+  boardEl.appendChild(b);
+  cells.push(b);
+}
 
-    board[index] = current;
-    cell.textContent = current;
-    cell.style.color = current === "X" ? "#70aaff" : "#c17cff";
+function vibrate(p) { if (navigator.vibrate) navigator.vibrate(p); }
 
-    let winner = wins.some(line =>
-      line.every(i => board[i] === current)
-    );
-
-    if(winner) {
-      statusText.textContent = "🎉 الفائز هو " + current;
-      finished = true;
-      return;
-    }
-
-    if(board.every(value => value !== "")) {
-      statusText.textContent = "تعادل!";
-      finished = true;
-      return;
-    }
-
-    current = current === "X" ? "O" : "X";
-    statusText.textContent = "دور اللاعب " + current;
+function evaluateBoard(board) {
+  const line = WINS.find(function (l) {
+    return board[l[0]] && board[l[0]] === board[l[1]] && board[l[1]] === board[l[2]];
   });
+  if (line) return { winner: board[line[0]], line: line };
+  if (board.every(Boolean)) return { winner: "D", line: [] };
+  return null;
+}
+
+// ===== العرض =====
+function render() {
+  const empty = { board: Array(9).fill(""), turn: "X", winner: "", scores: { X: 0, O: 0, D: 0 }, players: [] };
+  const v = room || empty;
+  const res = evaluateBoard(v.board);
+  const waiting = v.players.length < 2;
+
+  cells.forEach(function (c, i) {
+    const val = v.board[i];
+    const isWin = res && res.line.indexOf(i) !== -1;
+    c.textContent = val;
+    c.className = "cell" + (val ? " " + val.toLowerCase() : "") + (isWin ? " win" : "") + (val && prevBoard[i] !== val ? " pop" : "");
+    c.disabled = !!val || !!v.winner || waiting || v.turn !== mySym;
+  });
+
+  const changed = prevBoard.join("") !== v.board.join("");
+  prevBoard = v.board.slice();
+
+  $("scoreX").textContent = v.scores.X;
+  $("scoreO").textContent = v.scores.O;
+  $("scoreDraw").textContent = v.scores.D;
+
+  let text, end = false;
+  if (waiting) text = "⏳ بانتظار صديقك... شارك الكود";
+  else if (v.winner === "D") { text = "🤝 تعادل!"; end = true; }
+  else if (v.winner) { text = v.winner === mySym ? "🎉 فزت!" : "😔 فاز صديقك"; end = true; }
+  else text = v.turn === mySym ? "دورك (" + mySym + ")" : "دور صديقك...";
+
+  $("status").textContent = text;
+  $("status").className = "status" + (end ? " end" : "");
+
+  if (changed) vibrate(res ? [30, 40, 60] : 15);
+}
+
+// ===== Firebase =====
+function getFb() {
+  if (!fbp) {
+    fbp = (async function () {
+      const base = "https://www.gstatic.com/firebasejs/10.14.1/";
+      const mods = await Promise.all([
+        import(base + "firebase-app.js"),
+        import(base + "firebase-firestore.js"),
+        import(base + "firebase-auth.js")
+      ]);
+      const app = mods[0].initializeApp(firebaseConfig, "rlvex-game");
+      const auth = mods[2].getAuth(app);
+      const cred = await mods[2].signInAnonymously(auth);
+      return { db: mods[1].getFirestore(app), fs: mods[1], uid: cred.user.uid };
+    })();
+    fbp.catch(function () { fbp = null; });
+  }
+  return fbp;
+}
+
+function showMsg(text, ok) {
+  const m = $("onlineMsg");
+  m.textContent = text;
+  m.className = "msg" + (ok ? " ok" : "");
+  m.hidden = !text;
+}
+
+function explain(err) {
+  const c = (err && err.code) || "";
+  if (c.indexOf("operation-not-allowed") !== -1 || c.indexOf("admin-restricted") !== -1)
+    return "فعّل الدخول المجهول (Anonymous) في Firebase Authentication.";
+  if (c.indexOf("permission-denied") !== -1) return "القواعد ما تسمح، تأكد من تحديث قواعد Firestore.";
+  if (c.indexOf("network") !== -1) return "تعذّر الاتصال، تأكد من الإنترنت.";
+  return typeof err === "string" ? err : (err && err.message) || "صار خطأ، حاول مرة ثانية.";
+}
+
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function makeCode() {
+  let s = "";
+  for (let i = 0; i < 4; i++) s += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+  return s;
+}
+
+async function createRoom() {
+  showMsg("");
+  $("createRoom").disabled = true;
+  try {
+    const f = await getFb();
+    for (let t = 0; t < 5; t++) {
+      const code = makeCode();
+      const ref = f.fs.doc(f.db, "rooms", code);
+      if ((await f.fs.getDoc(ref)).exists()) continue;
+      await f.fs.setDoc(ref, {
+        players: [f.uid], board: Array(9).fill(""), turn: "X", starter: "X",
+        winner: "", scores: { X: 0, O: 0, D: 0 }, createdAt: f.fs.serverTimestamp()
+      });
+      await enterRoom(code);
+      return;
+    }
+    showMsg("تعذّر إنشاء غرفة، حاول مرة ثانية.");
+  } catch (e) { console.error(e); showMsg(explain(e)); }
+  finally { $("createRoom").disabled = false; }
+}
+
+async function joinRoom(code) {
+  code = (code || "").trim().toUpperCase();
+  if (code.length !== 4) return showMsg("اكتب كود الغرفة (4 خانات).");
+  showMsg("");
+  try {
+    const f = await getFb();
+    const ref = f.fs.doc(f.db, "rooms", code);
+    await f.fs.runTransaction(f.db, async function (tx) {
+      const snap = await tx.get(ref);
+      if (!snap.exists()) throw "الغرفة غير موجودة، تأكد من الكود.";
+      const d = snap.data();
+      if (d.players.indexOf(f.uid) !== -1) return;
+      if (d.players.length >= 2) throw "الغرفة ممتلئة.";
+      tx.update(ref, { players: d.players.concat(f.uid) });
+    });
+    await enterRoom(code);
+  } catch (e) { console.error(e); showMsg(explain(e)); }
+}
+
+async function enterRoom(code) {
+  const f = await getFb();
+  roomCode = code;
+  $("lobby").hidden = true;
+  $("gameScreen").hidden = false;
+  $("roomCode").textContent = code;
+  if (unsub) unsub();
+
+  unsub = f.fs.onSnapshot(f.fs.doc(f.db, "rooms", code), function (snap) {
+    if (!snap.exists()) { leaveRoom(); return showMsg("الغرفة انحذفت."); }
+    room = snap.data();
+    mySym = room.players[0] === f.uid ? "X" : room.players[1] === f.uid ? "O" : "";
+    $("youAre").textContent = mySym ? "أنت اللاعب " + mySym : "";
+    render();
+  }, function (e) { console.error(e); showMsg(explain(e)); });
+}
+
+function leaveRoom() {
+  if (unsub) unsub();
+  unsub = null; room = null; roomCode = ""; mySym = "";
+  $("gameScreen").hidden = true;
+  $("lobby").hidden = false;
+  prevBoard = Array(9).fill("");
+  render();
+}
+
+async function onlineMove(i) {
+  if (!room || room.winner || room.board[i] || room.turn !== mySym || room.players.length < 2) return;
+  try {
+    const f = await getFb();
+    const ref = f.fs.doc(f.db, "rooms", roomCode);
+    await f.fs.runTransaction(f.db, async function (tx) {
+      const d = (await tx.get(ref)).data();
+      if (d.winner || d.board[i] || d.turn !== mySym || d.players.length < 2) return;
+      const board = d.board.slice();
+      board[i] = mySym;
+      const r = evaluateBoard(board);
+      const upd = { board: board, turn: mySym === "X" ? "O" : "X", winner: r ? r.winner : "" };
+      if (r) { upd.scores = Object.assign({}, d.scores); upd.scores[r.winner] = d.scores[r.winner] + 1; }
+      tx.update(ref, upd);
+    });
+  } catch (e) { console.error(e); showMsg(explain(e)); }
+}
+
+async function newRound(resetScores) {
+  if (!room) return;
+  try {
+    const f = await getFb();
+    const ref = f.fs.doc(f.db, "rooms", roomCode);
+    await f.fs.runTransaction(f.db, async function (tx) {
+      const d = (await tx.get(ref)).data();
+      if (!resetScores && !d.winner) return;
+      const starter = d.starter === "X" ? "O" : "X";
+      const upd = { board: Array(9).fill(""), turn: starter, starter: starter, winner: "" };
+      if (resetScores) upd.scores = { X: 0, O: 0, D: 0 };
+      tx.update(ref, upd);
+    });
+  } catch (e) { console.error(e); showMsg(explain(e)); }
+}
+
+// ===== الأزرار =====
+$("createRoom").addEventListener("click", createRoom);
+$("joinRoom").addEventListener("click", function () { joinRoom($("roomInput").value); });
+$("roomInput").addEventListener("keydown", function (e) { if (e.key === "Enter") joinRoom($("roomInput").value); });
+$("leaveRoom").addEventListener("click", leaveRoom);
+$("newRound").addEventListener("click", function () { newRound(false); });
+$("resetScore").addEventListener("click", function () { newRound(true); });
+
+$("shareRoom").addEventListener("click", async function () {
+  const url = location.origin + location.pathname + "?room=" + roomCode;
+  try {
+    if (navigator.share) await navigator.share({ title: "تحداني في إكس أو", text: "ادخل غرفتي في RLVEX: " + roomCode, url: url });
+    else { await navigator.clipboard.writeText(url); showMsg("تم نسخ الرابط ✓", true); }
+  } catch (e) { /* أُلغيت المشاركة */ }
 });
 
-function resetGame() {
-  board = Array(9).fill("");
-  current = "X";
-  finished = false;
-  cells.forEach(cell => cell.textContent = "");
-  statusText.textContent = "دور اللاعب X";
-}
+// فتح رابط غرفة مباشرة: games.html?room=ABCD
+const urlRoom = new URLSearchParams(location.search).get("room");
+if (urlRoom) { $("roomInput").value = urlRoom.toUpperCase(); joinRoom(urlRoom); }
+else render();
 </script>
 
 </body>
 </html>
-
