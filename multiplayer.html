@@ -4,94 +4,114 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RLVEX | العالم الجماعي</title>
-
 <style>
-* {box-sizing:border-box}
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:linear-gradient(145deg,#351820,#682e39,#351820);
-  color:white;
+  min-height: 100vh;
+  font-family: 'Tajawal', Arial, sans-serif;
+  color: #fff4e9;
+  background:
+    radial-gradient(700px 400px at 85% -5%, rgba(231, 120, 100, .28), transparent 60%),
+    radial-gradient(600px 400px at 5% 30%, rgba(168, 90, 140, .22), transparent 60%),
+    #2a1218;
+  background-attachment: fixed;
 }
 
 header {
-  background:#32171e;
-  padding:25px;
-  text-align:center;
-  border-bottom:1px solid #a87570;
+  padding: 34px 20px 28px;
+  text-align: center;
+  background: rgba(40, 17, 23, .6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(225, 190, 158, .2);
 }
-
 .logo {
-  color:#e8c69b;
-  font-size:36px;
-  font-weight:bold;
-  letter-spacing:4px;
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: 6px;
+  background: linear-gradient(90deg, #f6dcb8, #e59a84);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
+header p { color: #dfc8b8; margin-top: 4px; }
 
-main {
-  max-width:850px;
-  margin:auto;
-  padding:20px;
-}
+main { max-width: 860px; margin: 0 auto; padding: 28px 16px 40px; }
 
-h2 {
-  text-align:center;
-  color:#f0d2b0;
-}
+h2 { text-align: center; font-size: 26px; color: #f6dcb8; }
+.sub { text-align: center; color: #cdb2a4; margin: 6px 0 26px; }
 
-.games {
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:18px;
-  margin-top:25px;
-}
+.games { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
 
 .game {
-  background:linear-gradient(145deg,#75404a,#47232c);
-  border:1px solid #b17d70;
-  border-radius:22px;
-  padding:25px 10px;
-  text-align:center;
-  box-shadow:0 8px 20px #291016;
+  position: relative;
+  padding: 28px 14px 22px;
+  text-align: center;
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(133, 70, 82, .75), rgba(66, 32, 42, .85));
+  border: 1px solid rgba(225, 190, 158, .22);
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .7);
+  transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s, border-color .3s;
+  animation: rise .6s cubic-bezier(.2, .8, .2, 1) both;
 }
+.game:nth-child(2) { animation-delay: .07s; }
+.game:nth-child(3) { animation-delay: .14s; }
+.game:nth-child(4) { animation-delay: .21s; }
+.game:hover { transform: translateY(-6px); border-color: rgba(246, 220, 184, .5); box-shadow: 0 22px 40px -14px rgba(0, 0, 0, .8); }
 
-.game .emoji {font-size:42px}
+.emoji { font-size: 48px; margin-bottom: 4px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); }
+.game h3 { font-size: 22px; color: #f6dcb8; }
+.game p { color: #e2cbbd; margin: 4px 0 16px; }
 
-.game h3 {color:#f0d0aa}
-
-.game p {color:#ead6ca}
+.badge {
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 12px;
+  padding: 2px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #14301f;
+  background: #8ee6a8;
+  border-radius: 999px;
+}
 
 button {
-  background:linear-gradient(90deg,#d6ae88,#f0d4b2);
-  color:#4a2830;
-  border:0;
-  padding:12px 22px;
-  border-radius:12px;
-  font-size:15px;
-  font-weight:bold;
-  cursor:pointer;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 11px 26px;
+  color: #4a2830;
+  background: linear-gradient(90deg, #e2b88f, #f6dcb8);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 8px 18px -8px rgba(246, 220, 184, .6);
+  transition: transform .2s;
+}
+button:hover { transform: translateY(-2px); }
+button:active { transform: scale(.96); }
+
+.note {
+  margin-top: 28px;
+  padding: 14px 18px;
+  text-align: center;
+  color: #e2cbbd;
+  background: rgba(40, 17, 23, .55);
+  border: 1px dashed rgba(225, 190, 158, .3);
+  border-radius: 16px;
 }
 
-button:disabled {
-  opacity:.6;
-  cursor:not-allowed;
-}
+.back { display: block; margin: 26px auto 0; text-align: center; color: #f0d2b0; text-decoration: none; }
+.back:hover { text-decoration: underline; }
 
-.back {
-  display:block;
-  margin:25px auto;
-  text-decoration:none;
-  color:#f0d2b0;
-  text-align:center;
-}
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
-@media(max-width:400px) {
-  .games {grid-template-columns:1fr}
-}
+@media (max-width: 400px) { .games { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -101,6 +121,7 @@ button:disabled {
 
 <main>
   <h2>🎮 اختر لعبتك</h2>
+  <p class="sub">العب مع أصدقائك في جلسة وحدة</p>
 
   <div class="games">
 
@@ -108,39 +129,34 @@ button:disabled {
       <div class="emoji">🃏</div>
       <h3>جاكارو</h3>
       <p>تحدَّ أصدقاءك</p>
-      <button onclick="location.href='jackaroo.html'">
-        ادخل الجلسة
-      </button>
+      <button onclick="location.href='jackaroo.html'">ادخل الجلسة</button>
     </div>
 
     <div class="game">
       <div class="emoji">🎴</div>
       <h3>أونو</h3>
       <p>استمتع بالتحدي</p>
-      <button onclick="location.href='uno-room.html'">
-        العب الآن
-      </button>
+      <button onclick="location.href='uno-room.html'">العب الآن</button>
     </div>
 
     <div class="game">
       <div class="emoji">♠️</div>
       <h3>بلوت</h3>
       <p>جلسة البلوت</p>
-      <button onclick="location.href='baloot-room.html'">
-        ادخل الجلسة
-      </button>
+      <button onclick="location.href='baloot-room.html'">ادخل الجلسة</button>
     </div>
 
     <div class="game">
+      <span class="badge">أونلاين</span>
       <div class="emoji">❎</div>
       <h3>إكس أو</h3>
-      <p>واحد ضد واحد</p>
-      <button onclick="location.href='games.html'">
-        العب الآن
-      </button>
+      <p>أونلاين مع صديقك</p>
+      <button onclick="location.href='games.html'">العب الآن</button>
     </div>
 
   </div>
+
+  <p class="note">🌐 الأونلاين متاح الحين في إكس أو، وباقي الألعاب قريباً</p>
 
   <a class="back" href="index.html">العودة للرئيسية ←</a>
 </main>
